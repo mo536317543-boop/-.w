@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QQ资料卡</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="img/QQ.png">
+  <link rel="apple-touch-icon-precomposed" href="img/QQ.png">
+  <meta name="apple-mobile-web-app-title" content="QQ">
+    <link rel="stylesheet" href="handoff.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+    <style>
+        .announcement-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100002;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .announcement-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 85%;
+            max-width: 400px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            position: relative;
+        }
+
+        .announcement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .announcement-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .announcement-close {
+            background: #ff4d4f;
+            color: white;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .announcement-close:hover {
+            background: #ff7875;
+            transform: scale(1.05);
+        }
+
+        .announcement-close:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .announcement-body {
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #555;
+            padding: 10px 0;
+        }
+
+        .announcement-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .announcement-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .announcement-checkbox input {
+            width: 16px;
+            height: 16px;
+        }
+
+        .announcement-timer {
+            font-size: 13px;
+            color: #999;
+            text-align: center;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 公告弹窗 -->
+    <div class="announcement-modal" id="announcement-modal">
+        <div class="announcement-content">
+            <div class="announcement-header">
+                <div class="announcement-title">公告</div>
+                <button class="announcement-close" id="announcement-close" disabled>×</button>
+            </div>
+            <div class="announcement-body">
+                <p>官方群：562807728</p>
+                <p>官方群：562807728</p>
+            </div>
+            <div class="announcement-footer">
+                <div class="announcement-checkbox">
+                    <input type="checkbox" id="announcement-dont-show">
+                    <label for="announcement-dont-show">24小时内不再显示</label>
+                </div>
+                <div class="announcement-timer" id="announcement-timer">请阅读2秒后关闭</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面顶部导航区 -->
+    <div class="box1">
+        <div class="box1_left">
+            <img src="./img/top/IMG_1.png" alt="返回">
+        </div>
+        <div class="box1_right">
+            <div class="box1_right_div">
+                <img src="./img/top/IMG_2.png" alt="二维码">
+            </div>
+            <div class="box1_right_div">
+                <img src="./img/top/IMG_3.png" id="img1" alt="闹铃">
+            </div>
+            <div class="box1_right_div3">
+                <img src="./img/top/IMG_4.png" alt="菜单">
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 个人资料头部区域 -->
+    <div class="box2">
+        <div class="profile-main">
+            <!-- 头像部分 (增加头像框支持) -->
+            <div class="avatar-wrapper">
+                <img src="./img/image7.png" id="avatar" class="avatar" alt="头像">
+                <!-- 头像框叠加层 -->
+                <img id="avatarFrameOverlay" class="avatar-frame-overlay" alt="头像框" style="display: none;">
+            </div>
+            <div class="user-info">
+                <div class="name-status-row">
+                    <!-- 名字 -->
+                    <h2 id="name"></h2>
+                    <!-- 状态按钮 -->
+                    <button>
+                        <img src="./img/14.png" alt="状态图标">
+                        <p>状态</p>
+                    </button>
+                </div>
+                <!-- QQ号码区域 - 移动到这里 -->
+                <div class="qq-section">
+                    <section>
+                        <!-- 靓号图标 -->
+                        <span>
+                            <img src="./img/35.png" class="i2" id="img19" alt="">
+                        </span>
+
+                        <!-- 这是QQ号 -->
+                        <p id="qq_number">236813093</p>
+                    </section>
+                    <img src="./img/20.png" class="i3" alt="">
+                </div>
+            </div>
+        </div>
+        <!-- 点赞数 -->
+        <div class="good">
+            <img src="./img/IMG_good.png" alt="点赞">
+            <p id="good"></p>
+        </div>
+    </div>
+
+        <!-- 个人详情区域 - 移动到这里 -->
+    <div class="box box3">
+        <div class="moved-personal-details">
+            <span class="detail-item" id="genderContainer" style="display: none;">
+                <img id="genderIcon" class="gender-icon" src="./img/male.png" alt="性别">
+                <span id="gender"></span>
+            </span>
+            <span class="detail-separator" id="genderSeparator" style="display: none;">|</span>
+            <span class="detail-item" id="ageContainer" style="display: none;">
+                <span id="age"></span>岁
+            </span>
+            <span class="detail-separator" id="ageSeparator" style="display: none;">|</span>
+            <span class="detail-item" id="province" style="display: none;"></span>
+            <span class="detail-separator" id="provinceSeparator" style="display: none;">|</span>
+            <span class="detail-item" id="city" style="display: none;"></span>
+            <span class="detail-separator" id="citySeparator" style="display: none;">|</span>
+            <span class="detail-item" id="companyDisplay" style="display: none;"></span>
+        </div>
+        <img src="./img/15.png" class="right" alt="箭头">
+    </div>
+
+    <!-- 公司图标区域 -->
+    <div class="box box4" style="display: none;">
+        <img src="./img/7.png" class="list" alt="签名图标">
+        <div>
+            <p id="sign"></p>
+        </div>
+    </div>
+
+
+
+    <!-- 等级信息区域 -->
+    <div class="box box7">
+        <div class="box7_right">
+            <img id="energyIcon" src="./img/33.png" alt="装饰图标1">
+            <!-- 大V图标组 - 通过JavaScript控制显示/隐藏，默认隐藏 -->
+            <img src="./img/1.webp" alt="大V图标1" style="display: none;">
+            <img src="./img/2.webp" alt="大V图标2" style="display: none;">
+            <img src="./img/3.webp" alt="大V图标3" style="display: none;">
+            <img src="./img/4.webp" alt="大V图标4" style="display: none;">
+            <img src="./img/9.gif" id="dynamicIcon" alt="动态图标">
+            <!-- 等级图标容器 -->
+            <span id="levelIconContainer" class="level-container qq-level-icons"></span>
+            <img src="./img/IMG_9007.png" alt="勋章" style="height: 1rem; margin-left: 0.2rem;">
+        </div>
+        <img src="./img/15.png" class="right" alt="箭头">
+    </div>
+
+    <!-- 会员图标区域 -->
+    <div class="box box8">
+        <div class="box7_right" id="vip-icons-container">
+            <img id="vip-icon-1" src="./img/大会员.png" data-color-src="./img/大会员.png"
+                data-gray-src="./img/box7_right/1.png" alt="大会员" style="display: none;">
+            <img id="vip-icon-16" src="./img/40.png" data-color-src="./img/40.png"
+                data-gray-src="" alt="大会员2" style="display: none;">
+            <img id="vip-icon-17" src="./img/41.png" data-color-src="./img/41.png"
+                data-gray-src="" alt="大会员3" style="display: none;">
+            <img id="vip-icon-18" src="./img/42.png" data-color-src="./img/42.png"
+                data-gray-src="" alt="大会员4" style="display: none;">
+            <img id="vip-icon-19" src="./img/43.png" data-color-src="./img/43.png"
+                data-gray-src="" alt="大会员5" style="display: none;">
+            <img id="vip-icon-2" src="./img/21.png" data-color-src="./img/21.png"
+                data-gray-src="./img/box7_right/2.png" alt="会员图标1" style="display: none;">
+            <img id="vip-icon-3" src="./img/22.png" data-color-src="./img/22.png"
+                data-gray-src="./img/box7_right/3.png" alt="会员图标2" style="display: none;">
+            <img id="vip-icon-4" src="./img/23.png" data-color-src="./img/23.png"
+                data-gray-src="./img/box7_right/4.png" alt="会员图标3" style="display: none;">
+            <img id="vip-icon-5" src="./img/31.png" data-color-src="./img/31.png"
+                data-gray-src="./img/box7_right/5.png" alt="会员图标4" style="display: none;">
+            <img id="vip-icon-6" src="./img/39.png" data-color-src="./img/39.png"
+                data-gray-src="./img/box7_right/6.png" alt="会员图标5" style="display: none;">
+            <img id="vip-icon-7" src="./img/36.png" data-color-src="./img/36.png"
+                data-gray-src="./img/box7_right/7.png" alt="会员图标6" style="display: none;">
+            <img id="vip-icon-8" src="./img/37.png" data-color-src="./img/37.png"
+                data-gray-src="./img/box7_right/8.png" alt="会员图标7" style="display: none;">
+            <img id="vip-icon-9" src="./img/38.png" data-color-src="./img/38.png"
+                data-gray-src="./img/box7_right/9.png" alt="会员图标8" style="display: none;">
+            <img id="vip-icon-10" src="./img/25.png" data-color-src="./img/25.png"
+                data-gray-src="./img/box7_right/10.png" alt="装饰图标1" style="display: none;">
+            <img id="vip-icon-11" src="./img/25.1.png" data-color-src="./img/25.1.png"
+                data-gray-src="./img/box7_right/11.png" alt="装饰图标2" style="display: none;">
+            <img id="vip-icon-12" src="./img/26.png" data-color-src="./img/26.png"
+                data-gray-src="./img/box7_right/12.png" alt="装饰图标3" style="display: none;">
+            <img id="vip-icon-13" src="./img/27.png" data-color-src="./img/27.png" data-gray-src="" alt="装饰图标4"
+                style="display: none;">
+            <img id="vip-icon-14" src="./img/28.png" data-color-src="./img/28.png" data-gray-src="" alt="装饰图标5"
+                style="display: none;">
+            <img id="vip-icon-15" src="./img/29.png" data-color-src="./img/29.png" data-gray-src="" alt="装饰图标6"
+                style="display: none;">
+            <img id="vip-icon-20" src="./img/3.png" data-color-src="./img/3.png"
+                data-gray-src="" alt="黄钻1" style="display: none;">
+            <img id="vip-icon-21" src="./img/5.png" data-color-src="./img/5.png"
+                data-gray-src="" alt="黄钻2" style="display: none;">
+        </div>
+        <img src="./img/15.png" class="right" alt="箭头">
+    </div>
+
+    <!-- 个性签名区域 -->
+    <div class="box box6">
+        <div>
+            <p style="color: gray; font-size: 0.85rem;">编辑个签，展示我的独特态度</p>
+        </div>
+        <img src="./img/5.png" class="list" alt="编辑图标">
+    </div>
+
+    <!-- 添加标签区域 -->
+    <div class="add-tag-container">
+        <hr>
+        <button class="add-tag-button">添加标签 +</button>
+    </div>
+
+    <div style="height: 12px; background-color: #f4f3f9; width: 100vw; position: relative; left: 50%; transform: translateX(-50%);"></div>
+    <!-- 完善资料区域 -->
+    <div class="box box10" style="display: flex; align-items: center;">
+        <img src="./img/1.png" class="list" alt="资料图标">
+        <div>
+            <p>资料完成度80%</p>
+            <p id="p1">去完善</p>
+        </div>
+        <img src="./img/15.png" class="right" alt="箭头">
+    </div>
+    <div style="height: 10px; background-color: #f4f3f9; width: 100vw; position: relative; left: 50%; transform: translateX(-50%);"></div>
+
+    <!-- QQ空间区域 -->
+    <div class="box box9">
+        <img src="./img/2.png" class="list" alt="空间图标">
+        <div>
+            <p>我的QQ空间</p>
+            <p class="share-story">分享新鲜事</p>
+        </div>
+        <img src="./img/15.png" class="right" alt="箭头">
+    </div>
+
+    <!-- 动态故事容器 -->
+    <div class="story-container">
+        <div class="story-item add-story" style="display: none;">
+            <img src="./img/新鲜事.JPG" alt="发表新鲜事">
+        </div>
+        <div class="story-item">
+            <img id="storyImage1" alt="Story Image 1">
+        </div>
+        <div class="story-item">
+            <img id="storyImage2" alt="Story Image 2">
+        </div>
+        <div class="story-item">
+            <img id="storyImage3" alt="Story Image 3">
+        </div>
+        <div class="story-item">
+            <img id="storyImage4" alt="Story Image 4">
+        </div>
+    </div>
+
+    <!-- 底部按钮区域 -->
+    <div class="last">
+        <button>
+            <span>个性名片</span>
+        </button>
+        <button>
+            <span>编辑资料</span>
+        </button>
+        <button id="editButton">
+            <span>发消息</span>
+        </button>
+    </div>
+
+    <!-- 编辑资料弹窗 -->
+    <div id="editModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close">×</span>
+            <form id="editForm">
+                <!-- 基本信息编辑区域 -->
+                <label for="avatarInput">头像:</label>
+                <input type="file" id="avatarInput" accept="image/*">
+
+                <!-- 新增：头像框选择器 -->
+                <label>头像框选择:</label>
+                <div class="avatar-frame-selector">
+                    <!-- 选项：无 -->
+                    <input type="radio" id="avatarFrameNone" name="avatarFrameSelect" value="" checked>
+                    <label for="avatarFrameNone" class="avatar-frame-label">无</label>
+
+                    <input type="radio" id="avatarFrameOption1" name="avatarFrameSelect" value="img/txk/1.png">
+                    <label for="avatarFrameOption1" class="avatar-frame-label">
+                        <img src="./img/81.png" alt="头像框1">
+                    </label>
+
+                    <input type="radio" id="avatarFrameOption2" name="avatarFrameSelect" value="img/txk/2.png">
+                    <label for="avatarFrameOption2" class="avatar-frame-label">
+                        <img src="./img/82.png" alt="头像框2">
+                    </label>
+
+                    <input type="radio" id="avatarFrameOption3" name="avatarFrameSelect" value="img/txk/3.png">
+                    <label for="avatarFrameOption3" class="avatar-frame-label">
+                        <img src="./img/83.png" alt="头像框3">
+                    </label>
+
+                    <input type="radio" id="avatarFrameOption4" name="avatarFrameSelect" value="img/txk/4.png">
+                    <label for="avatarFrameOption4" class="avatar-frame-label">
+                        <img src="./img/84.png" alt="头像框4">
+                    </label>
+
+                    <input type="radio" id="avatarFrameOption5" name="avatarFrameSelect" value="img/txk/5.png">
+                    <label for="avatarFrameOption5" class="avatar-frame-label">
+                        <img src="./img/85.png" alt="头像框5">
+                    </label>
+                </div>
+
+                <label for="nameInput">名字:</label>
+                <input type="text" id="nameInput">
+
+                <label for="goodInput">点赞:</label>
+                <input type="text" id="goodInput">
+
+                <label for="qqNumberInput">QQ号:</label>
+                <input type="text" id="qqNumberInput">
+
+                <label for="genderInput">性别:</label>
+                <input type="text" id="genderInput">
+
+                <label for="ageInput">年龄:</label>
+                <input type="text" id="ageInput">
+
+                <label for="provinceInput">省份:</label>
+                <input type="text" id="provinceInput">
+
+                <label for="cityInput">城市:</label>
+                <input type="text" id="cityInput">
+
+                <label for="companyInput">公司:</label>
+                <input type="text" id="companyInput">
+
+                <label for="personalSignInput">个性名片:</label>
+                <input type="text" id="personalSignInput">
+
+                <label for="levelInput">QQ等级:</label>
+                <input type="number" id="levelInput" min="1" max="256" placeholder="输入等级(1-256)">
+
+                <!-- 等级图标样式选择器 -->
+                <label>选择等级图标样式:</label>
+                <div class="icon-style-selector">
+                    <input type="radio" id="styleRadio1" name="levelIconStyle" value="1" checked>
+                    <label for="styleRadio1" class="icon-style-label">
+                        <img src="./img/crown.png" class="style-preview" alt="样式1">
+                    </label>
+
+                    <input type="radio" id="styleRadio2" name="levelIconStyle" value="2">
+                    <label for="styleRadio2" class="icon-style-label">
+                        <img src="./img/crown2.png" class="style-preview" alt="样式2">
+                    </label>
+
+                    <input type="radio" id="styleRadio3" name="levelIconStyle" value="3">
+                    <label for="styleRadio3" class="icon-style-label">
+                        <img src="./img/crown3.png" class="style-preview" alt="样式3">
+                    </label>
+
+                    <input type="radio" id="styleRadio4" name="levelIconStyle" value="4">
+                    <label for="styleRadio4" class="icon-style-label">
+                        <img src="./img/crown4.png" class="style-preview" alt="样式4">
+                    </label>
+
+                    <input type="radio" id="styleRadio5" name="levelIconStyle" value="5">
+                    <label for="styleRadio5" class="icon-style-label">
+                        <img src="./img/crown5.png" class="style-preview" alt="样式5">
+                    </label>
+                </div>
+
+                <!-- 动态图标选择器 -->
+                <label>选择动态图标:</label>
+                <div class="dynamic-icon-selector">
+                    <input type="radio" id="dynamicIcon9gifRadio" name="dynamicIconSelect" value="./img/9.gif" checked>
+                    <label for="dynamicIcon9gifRadio" class="dynamic-icon-label">
+                        <img src="./img/9.gif" class="style-preview" alt="动态图标1">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon9pngRadio" name="dynamicIconSelect" value="./img/vip/9.png">
+                    <label for="dynamicIcon9pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/9.png" class="style-preview" alt="动态图标2">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon9_1pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/9 (1).png">
+                    <label for="dynamicIcon9_1pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/9 (1).png" class="style-preview" alt="动态图标3">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10pngRadio" name="dynamicIconSelect" value="./img/vip/10.png">
+                    <label for="dynamicIcon10pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10.png" class="style-preview" alt="动态图标4">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_1pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (1).png">
+                    <label for="dynamicIcon10_1pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (1).png" class="style-preview" alt="动态图标5">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_2pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (2).png">
+                    <label for="dynamicIcon10_2pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (2).png" class="style-preview" alt="动态图标6">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_3pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (3).png">
+                    <label for="dynamicIcon10_3pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (3).png" class="style-preview" alt="动态图标7">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_4pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (4).png">
+                    <label for="dynamicIcon10_4pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (4).png" class="style-preview" alt="动态图标8">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_5pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (5).png">
+                    <label for="dynamicIcon10_5pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (5).png" class="style-preview" alt="动态图标9">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_6pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (6).png">
+                    <label for="dynamicIcon10_6pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (6).png" class="style-preview" alt="动态图标10">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_7pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (7).png">
+                    <label for="dynamicIcon10_7pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (7).png" class="style-preview" alt="动态图标11">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_8pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (8).png">
+                    <label for="dynamicIcon10_8pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (8).png" class="style-preview" alt="动态图标12">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_9pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (9).png">
+                    <label for="dynamicIcon10_9pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (9).png" class="style-preview" alt="动态图标13">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_10pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (10).png">
+                    <label for="dynamicIcon10_10pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (10).png" class="style-preview" alt="动态图标14">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_11pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (11).png">
+                    <label for="dynamicIcon10_11pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (11).png" class="style-preview" alt="动态图标15">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_12pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (12).png">
+                    <label for="dynamicIcon10_12pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (12).png" class="style-preview" alt="动态图标16">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_13pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (13).png">
+                    <label for="dynamicIcon10_13pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (13).png" class="style-preview" alt="动态图标17">
+                    </label>
+
+                    <input type="radio" id="dynamicIcon10_14pngRadio" name="dynamicIconSelect"
+                        value="./img/vip/10 (14).png">
+                    <label for="dynamicIcon10_14pngRadio" class="dynamic-icon-label">
+                        <img src="./img/vip/10 (14).png" class="style-preview" alt="动态图标18">
+                    </label>
+                </div>
+
+                <!-- 能量值图标选择 -->
+                <label>能量值图标选择:</label>
+                <div class="energy-icon-selector" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                    <div class="energy-icon-option">
+                        <input type="radio" id="energyIconDefault" name="energyIconSelect" value="./img/33.png" checked>
+                        <label for="energyIconDefault">
+                            <img src="./img/33.png" class="style-preview" alt="默认能量值">
+                        </label>
+                    </div>
+                    <div class="energy-icon-option">
+                        <input type="radio" id="energyIconValue1" name="energyIconSelect" value="./img/value/IMG_1.png">
+                        <label for="energyIconValue1">
+                            <img src="./img/value/IMG_1.png" class="style-preview" alt="能量值1">
+                        </label>
+                    </div>
+                    <div class="energy-icon-option">
+                        <input type="radio" id="energyIconValue2" name="energyIconSelect" value="./img/value/IMG_2.png">
+                        <label for="energyIconValue2">
+                            <img src="./img/value/IMG_2.png" class="style-preview" alt="能量值2">
+                        </label>
+                    </div>
+                    <div class="energy-icon-option">
+                        <input type="radio" id="energyIconValue3" name="energyIconSelect" value="./img/value/IMG_3.png">
+                        <label for="energyIconValue3">
+                            <img src="./img/value/IMG_3.png" class="style-preview" alt="能量值3">
+                        </label>
+                    </div>
+                    <div class="energy-icon-option">
+                        <input type="radio" id="energyIconValue4" name="energyIconSelect" value="./img/value/IMG_4.png">
+                        <label for="energyIconValue4">
+                            <img src="./img/value/IMG_4.png" class="style-preview" alt="能量值4">
+                        </label>
+                    </div>
+                    <div class="energy-icon-option">
+                        <input type="radio" id="energyIconValue5" name="energyIconSelect" value="./img/value/IMG_5.png">
+                        <label for="energyIconValue5">
+                            <img src="./img/value/IMG_5.png" class="style-preview" alt="能量值5">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 大V图标选择 -->
+                <label>大V图标选择:</label>
+                <div class="vip-badges-selector">
+                    <div class="vip-badge-option">
+                        <input type="radio" id="vipBadge1" name="vipBadges" value="1">
+                        <label for="vipBadge1">
+                            <img src="./img/1.webp" alt="大V图标1" style="width: 80px; height: 30px;">
+                        </label>
+                    </div>
+                    <div class="vip-badge-option">
+                        <input type="radio" id="vipBadge2" name="vipBadges" value="2">
+                        <label for="vipBadge2">
+                            <img src="./img/2.webp" alt="大V图标2" style="width: 80px; height: 30px;">
+                        </label>
+                    </div>
+                    <div class="vip-badge-option">
+                        <input type="radio" id="vipBadge3" name="vipBadges" value="3">
+                        <label for="vipBadge3">
+                            <img src="./img/3.webp" alt="大V图标3" style="width: 80px; height: 30px;">
+                        </label>
+                    </div>
+                    <div class="vip-badge-option">
+                        <input type="radio" id="vipBadge4" name="vipBadges" value="4">
+                        <label for="vipBadge4">
+                            <img src="./img/4.webp" alt="大V图标4" style="width: 80px; height: 30px;">
+                        </label>
+                    </div>
+                    <div class="vip-badge-option">
+                        <input type="radio" id="vipBadgeNone" name="vipBadges" value="none" checked>
+                        <label for="vipBadgeNone">
+                            无图标
+                        </label>
+                    </div>
+                </div>
+
+                <!-- VIP图标自定义器 -->
+                <label>会员图标自定义:</label>
+                <div id="vip-icon-customizer">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                        <select id="vipIconDisplayMode" style="padding: 5px; border-radius: 5px;">
+                            <option value="color">仅彩色</option>
+                            <option value="gray">仅灰色</option>
+                            <option value="mixed">混合模式</option>
+                        </select>
+                        <button type="button" id="vipIconSelectAll"
+                            style="padding: 5px 10px; border-radius: 5px; border: 1px solid #ccc; cursor: pointer;">全选</button>
+                        <button type="button" id="vipIconDeselectAll"
+                            style="padding: 5px 10px; border-radius: 5px; border: 1px solid #ccc; cursor: pointer;">全不选</button>
+                        <button type="button" id="resetToDefault"
+                            style="padding: 5px 10px; border-radius: 5px; border: 1px solid #ccc; cursor: pointer;">恢复默认</button>
+                    </div>
+                    
+                    <!-- 显示顺序设置 -->
+                    <div style="margin-bottom: 15px;">
+                        <label style="font-weight: bold; margin-bottom: 5px; display: block;">显示顺序设置:</label>
+                        <div id="vip-icon-order-list" style="border: 1px solid #ddd; padding: 10px; border-radius: 5px; min-height: 100px; background-color: #f9f9f9;">
+                            <!-- 可拖拽的图标列表将在这里显示 -->
+                        </div>
+
+                    </div>
+                    
+                    <div id="vip-icon-checkboxes" style="display: none;">
+                        <!-- 原始的复选框界面保留但隐藏 -->
+                    </div>
+                </div>
+
+                <!-- 故事图片上传 -->
+                <label>故事图片:</label>
+                <label for="storyImageInput1" style="font-weight: normal;">图片 1:</label>
+                <input type="file" id="storyImageInput1" accept="image/*">
+                <label for="storyImageInput2" style="font-weight: normal;">图片 2:</label>
+                <input type="file" id="storyImageInput2" accept="image/*">
+                <label for="storyImageInput3" style="font-weight: normal;">图片 3:</label>
+                <input type="file" id="storyImageInput3" accept="image/*">
+                <label for="storyImageInput4" style="font-weight: normal;">图片 4:</label>
+                <input type="file" id="storyImageInput4" accept="image/*">
+
+                <!-- 布局切换按钮 -->
+                <button type="button" id="switchLayoutButton" style="margin-top: 15px; padding: 10px 20px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; width: 100%; margin-bottom: 10px;">切换到原版布局</button>
+
+                <!-- 区域显示控制 -->
+                <label>区域显示控制:</label>
+                <div style="margin-bottom: 15px;">
+                    <label>
+                        <input type="checkbox" id="showBox7" checked>
+                        显示等级区域
+                    </label>
+                </div>
+
+                <input type="submit" value="保存">
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>
